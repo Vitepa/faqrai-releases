@@ -422,3 +422,8 @@ dialog.cookies-lista.okno::backdrop{background:rgba(22,35,44,.55);backdrop-filte
 dialog.cookies-lista.okno p{font-size:15px}
 dialog.cookies-lista.okno .cl-b .btn{flex:1 1 150px;justify-content:center;min-height:44px}
 html.cookies-ceka{overflow:hidden}
+/* objednávka předplatného: aktivační kód a kroky */
+ol.kroky{padding-left:1.3em;display:grid;gap:14px;margin:14px 0}
+ol.kroky li{padding-left:4px}
+.kod{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 4px}
+.kod code{font-family:var(--mono);font-size:15px;padding:10px 12px;border:1px solid var(--line,#d8dde3);border-radius:8px;background:#f6f8fa;word-break:break-all;user-select:all}

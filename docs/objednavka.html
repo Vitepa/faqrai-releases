@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Objednávka licence – FaqrAi</title>
 <link rel="icon" href="img/favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="img/favicon-32.png?v=3" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=3">
-<link rel="stylesheet" href="style.css?v=202611250706">
+<link rel="stylesheet" href="style.css?v=202611291200">
 <link rel="canonical" href="https://faqrai.cz/objednavka.html">
 </head>
 <body>
@@ -99,7 +99,7 @@
   <nav aria-label="Odkazy v patičce"><a href="stahnout.html">Ke stažení</a><a href="objednavka.html">Koupit licenci</a><a href="overeni.html">Ověření licence</a><a href="napoveda.html">Nápověda</a><a href="podpora.html">Podpora</a><a href="beta.html">Beta testování</a><a href="prispevek.html">Podpořit vývoj</a><a href="o-mne.html">O mně</a><a href="pro-koho.html">Pro koho</a><a href="prechod.html">Přechod odjinud</a><a href="ucetni.html">Pro účetní</a><a href="srovnani.html">Srovnání</a><a href="obchodni-podminky.html">Obchodní podmínky</a><a href="licencni-podminky.html">Licenční podmínky</a><a href="ochrana-udaju.html">Ochrana údajů</a></nav>
 </div></footer>
 
-<script src="config.js?v=202611271515"></script>
+<script src="config.js?v=202611291200"></script>
 <script src="qrcode.js"></script>
 <script>
 (function(){
@@ -127,7 +127,7 @@
   if(q.get("typ") === "firmy"){ ST.product = "faqrai"; }
 
   /* ---------- statické texty ---------- */
-  $("#afterOrderTop").textContent = C.texts.afterOrder; $("#afterOrderBottom").textContent = C.texts.afterOrder; $("#consentText").textContent = C.texts.consent;
+  { const t = ST.mode === "new" && C.texts.afterOrderPredplatne ? C.texts.afterOrderPredplatne : C.texts.afterOrder; $("#afterOrderTop").textContent = t; $("#afterOrderBottom").textContent = t; } $("#consentText").textContent = C.texts.consent;
   $("#vatNote").textContent = C.provider.vatPayer ? "Ceny bez DPH 21 %; DPH bude na faktuře." : "Nejsme plátci DPH – ceny jsou konečné.";
   $("#provider").textContent = [C.provider.name, C.provider.ico ? "IČO " + C.provider.ico : "", C.provider.address, C.provider.email].filter(Boolean).join(" · ");
 
@@ -284,7 +284,7 @@
     const text = `OBJEDNÁVKA ${no} (${modeLabel})\n\nProdukt: ${order.produktNazev}\nLicence: ${order.licence}${order.zarizeni ? `, zařízení: ${order.zarizeni}` : ""}${order.firmy ? `, firmy: ${order.firmy}${ST.mode === "extend" ? " (přidat)" : ""}` : ""}${order.stavajiciLicence ? `\nStávající licence: ${order.stavajiciLicence.id}${order.stavajiciLicence.platiDo ? " (do " + order.stavajiciLicence.platiDo + ")" : ""}` : ""}\nDržitel licence: ${order.drzitel}\n\n${s.lines.map(l => `${l.t}: ${kc(l.a)}`).join("\n")}${s.vat ? `\nDPH 21 %: ${kc(s.vat)}` : ""}\nCelkem: ${kc(s.total)}${s.rocne ? " ročně (předplatné kartou, prodlužuje se samo)" : s.monthly ? " měsíčně (platba kartou, bez závazku)" : ""}\n\nFakturační údaje:\n${order.nazev}\nIČO ${order.ico}${order.dic ? ", DIČ " + order.dic : ""}\n${order.ulice}, ${order.psc} ${order.mesto}\nE-mail: ${order.email}${order.telefon ? "\nTelefon: " + order.telefon : ""}${order.poznamka ? "\n\nPoznámka: " + order.poznamka : ""}\n\nSouhlas s licenčními podmínkami: ano (${new Date().toLocaleString("cs-CZ")})\n\n--- strojově čitelná část (pro generátor licencí) ---\n${JSON.stringify(order)}`;
     $("#submitBtn").disabled = true; $("#submitBtn").textContent = "Odesílám…";
     let sent = false;
-    if(C.orderEndpoint){ try { const r = await fetch(C.orderEndpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ ...order, text, web: $("#hp") ? $("#hp").value : "" }) }); sent = r.ok; if(!r.ok){ const j = await r.json().catch(() => ({})); if(r.status === 400 && j.chyba){ $("#formErr").innerHTML = `<div class="notice" style="margin:12px 0;border-color:#f1b0a8;background:#fdebe7">${esc(j.chyba)}</div>`; $("#submitBtn").disabled = false; $("#submitBtn").textContent = "Odeslat objednávku"; return; } } } catch(_){} }
+    if(C.orderEndpoint){ try { const r = await fetch(C.orderEndpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ ...order, text, web: $("#hp") ? $("#hp").value : "" }) }); sent = r.ok; if(r.ok){ try { order.sluzba = await r.json(); } catch(_){} } if(!r.ok){ const j = await r.json().catch(() => ({})); if(r.status === 400 && j.chyba){ $("#formErr").innerHTML = `<div class="notice" style="margin:12px 0;border-color:#f1b0a8;background:#fdebe7">${esc(j.chyba)}</div>`; $("#submitBtn").disabled = false; $("#submitBtn").textContent = "Odeslat objednávku"; return; } } } catch(_){} }
     if(!sent) location.href = `mailto:${encodeURIComponent(C.orderEmail)}?subject=${encodeURIComponent("Objednávka " + no + " – " + order.produktNazev)}&body=${encodeURIComponent(text)}`;
     showDone(order, text, sent);
   });
@@ -293,6 +293,20 @@
     $("#orderForm").hidden = true; $("#modeTabs").hidden = true; const d = $("#done"); d.hidden = false;
     const vs = o.cislo.replace(/\D/g, ""), iban = (C.account.iban || "").replace(/\s/g, "");
     let qr = ""; if(iban && o.celkem > 0){ try { const qq = qrcode(0, "M"); qq.addData(`SPD*1.0*ACC:${iban}*AM:${o.celkem.toFixed(2)}*CC:CZK*X-VS:${vs}*MSG:FAQRAI ${o.cislo}`); qq.make(); qr = qq.createSvgTag({ cellSize: 2, margin: 0, scalable: true }); } catch(_){} }
+    if(o.predplatne && o.sluzba && o.sluzba.zaplatit && o.sluzba.kod){ const sv = o.sluzba, rok = o.interval === "year";
+      d.innerHTML = `<h2>Děkujeme, objednávka ${esc(o.cislo)} je přijatá</h2>
+      <p>Předplatné je připravené. Zbývají dva kroky:</p>
+      <ol class="kroky">
+        <li><b>Zaplaťte ${rok ? "první rok" : "první měsíc"} kartou</b> – ${esc(kc(sv.celkem))}${o.podpora ? " včetně podpory e-mailem" : ""}. ${rok ? "Další roky se strhnou automaticky, předem vám přijde upozornění." : "Další měsíce se strhnou automaticky."} Zrušit můžete kdykoli v programu.
+          <p><a class="btn primary" href="${esc(sv.zaplatit)}" rel="noopener">Zaplatit kartou</a></p></li>
+        <li><b>V programu zadejte aktivační kód</b> (Nastavení → Licence → Předplatné). Licenci si program stáhne sám, jakmile platba projde, a po každé další platbě si ji sám prodlouží.
+          <div class="kod"><code id="aktKod">${esc(sv.kod)}</code><button type="button" class="btn" id="kopKod">Kopírovat</button></div>
+          <p class="small">${sv.mail ? `Kód i odkaz k platbě jsme poslali také na <b>${esc(o.email)}</b>.` : `<b>Kód si prosím zkopírujte a uschovejte</b> – e-mail se nepodařilo odeslat, pošleme ho s fakturou.`} Kód nikomu neposílejte.</p></li>
+      </ol>
+      <p class="small">Fakturu (daňový doklad) k platbě vám pošleme e-mailem.</p>
+      <p style="margin-top:18px"><a class="btn" href="stahnout.html">Stáhnout program</a> <a class="btn" href="./">Zpět na úvod</a></p>`;
+      $("#kopKod").onclick = e => { navigator.clipboard.writeText(sv.kod).then(() => { e.target.textContent = "Zkopírováno"; }, () => {}); };
+      window.scrollTo(0, 0); return; }
     if(o.predplatne){ d.innerHTML = `<h2>Děkujeme, objednávka ${esc(o.cislo)} je přijatá</h2>
       <p>${sent ? `Objednávku ${o.interval === "year" ? "ročního" : "měsíčního"} předplatného jsme přijali.` : "Otevřel se váš e-mailový program s předvyplněnou objednávkou – <b>zprávu prosím odešlete</b>."} Na <b>${esc(o.email)}</b> vám pošleme <b>odkaz k platbě kartou</b> a <b>aktivační kód</b>, který zadáte v programu (Nastavení → Licence → Měsíční předplatné).</p>
       <p>Předplatné ${esc(kc(o.celkem))} ${o.interval === "year" ? "ročně" : "měsíčně"}${o.podpora ? " (včetně podpory e-mailem)" : ""} je bez závazku: platba se strhává automaticky ${o.interval === "year" ? "jednou ročně" : "každý měsíc"} a zrušit ho můžete kdykoli přímo v programu. Program si po každé platbě licenci prodlouží sám.</p>

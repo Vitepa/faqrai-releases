@@ -106,6 +106,7 @@ window.FAQRAI_CFG = {
   /* ---- Texty ---- */
   texts: {
     afterOrder: "Fakturu pošleme e-mailem; licenční klíč vydáme po připsání platby, obvykle do jednoho pracovního dne.",
+    afterOrderPredplatne: "Po odeslání hned zaplatíte kartou a dostanete aktivační kód – licenci si program po platbě stáhne sám. Fakturu pošleme e-mailem.",
     maintenanceNote: "Údržba je pro trvalé licence: prodlouží podporu e-mailem o zvolenou dobu a zahrnuje nové verze programu s novými funkcemi vydané v tom období. Opravy a povinné aktualizace dostáváte i bez ní. Navazuje na konec dosavadní podpory.",
     consent: "Souhlasím s obchodními a licenčními podmínkami a beru na vědomí informace o zpracování osobních údajů. Jako podnikatel objednávám na IČO; právo spotřebitele na odstoupení od smlouvy se neuplatní."
   }
